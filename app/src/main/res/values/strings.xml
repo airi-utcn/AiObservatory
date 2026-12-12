@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">AiObservatory</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_theme_section">Theme</string>
+    <string name="theme_mode_system">System default</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+
+    <!-- Actions -->
+    <string name="action_retry">Retry</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_navigate_back">Navigate back</string>
+    <string name="cd_open_settings">Open settings</string>
+
+    <!-- Errors -->
+    <string name="error_network_unavailable">No internet connection. Please try again.</string>
+    <string name="error_unexpected">Something went wrong. Please try again.</string>
+    <string name="error_saving_settings">Could not save your settings.</string>
+</resources>

@@ -1,6 +1,7 @@
 package com.darius.aiobservatory.presentation.components
 
 import android.content.res.Configuration
+import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -40,9 +42,6 @@ import com.darius.aiobservatory.app_theme.AppTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-
-private val TopBarDateFormatter: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
 
 @Composable
 fun AiObservatoryTopBar(
@@ -84,7 +83,12 @@ fun AiObservatoryTopBar(
                 )
 
                 if (showDate) {
-                    val resolvedDate = remember { LocalDate.now().format(TopBarDateFormatter) }
+                    val locales = LocalConfiguration.current.locales
+                    val locale = if (locales.isEmpty) Locale.getDefault() else locales[0]
+                    val resolvedDate = remember(locale) {
+                        val pattern = DateFormat.getBestDateTimePattern(locale, "dMMM")
+                        LocalDate.now().format(DateTimeFormatter.ofPattern(pattern, locale))
+                    }
 
                     if (resolvedDate.isNotBlank()) {
                         Text(

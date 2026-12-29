@@ -14,7 +14,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,40 +21,24 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.darius.aiobservatory.R
 import com.darius.aiobservatory.app_theme.AppTheme
 import com.darius.aiobservatory.domain.model.ThemeMode
-import com.darius.aiobservatory.presentation.components.AppTopBar
+import com.darius.aiobservatory.presentation.components.AiObservatoryBottomBar
+import com.darius.aiobservatory.presentation.components.AiObservatoryTopBar
+import com.darius.aiobservatory.presentation.navigation.Screen
 import com.darius.aiobservatory.presentation.util.asString
 import com.darius.aiobservatory.presentation.view_models.SettingsUiEvent
 import com.darius.aiobservatory.presentation.view_models.SettingsUiState
-import com.darius.aiobservatory.presentation.view_models.SettingsViewModel
-
-@Composable
-fun SettingsRoute(
-    onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: SettingsViewModel = hiltViewModel()
-) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    SettingsScreen(
-        uiState = uiState,
-        onEvent = viewModel::onEvent,
-        onNavigateBack = onNavigateBack,
-        modifier = modifier
-    )
-}
 
 @Composable
 fun SettingsScreen(
-    uiState: SettingsUiState,
+    modifier: Modifier = Modifier,
+    uiStateProvider: () -> SettingsUiState,
     onEvent: (SettingsUiEvent) -> Unit,
-    onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    onNavigate: (Screen) -> Unit
 ) {
+    val uiState = uiStateProvider()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
@@ -69,9 +52,14 @@ fun SettingsScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            AppTopBar(
+            AiObservatoryTopBar(
                 title = stringResource(R.string.settings_title),
-                onNavigateBack = onNavigateBack
+            )
+        },
+        bottomBar = {
+            AiObservatoryBottomBar(
+                currentScreenProvider = { Screen.Settings },
+                onNavigate = onNavigate
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -141,9 +129,9 @@ private fun ThemeMode.labelRes(): Int = when (this) {
 private fun SettingsScreenPreview() {
     AppTheme {
         SettingsScreen(
-            uiState = SettingsUiState(themeMode = ThemeMode.DARK),
+            uiStateProvider = { SettingsUiState(themeMode = ThemeMode.DARK) },
             onEvent = {},
-            onNavigateBack = {}
+            onNavigate = {}
         )
     }
 }

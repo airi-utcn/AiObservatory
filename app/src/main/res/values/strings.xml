@@ -11,17 +11,24 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
+    <string name="settings_appearance_section">Appearance</string>
     <string name="settings_theme_section">Theme</string>
-    <string name="theme_mode_system">System default</string>
+    <string name="settings_theme_subtitle">Choose how AI Observatory looks.</string>
+    <string name="theme_mode_system">System</string>
     <string name="theme_mode_light">Light</string>
     <string name="theme_mode_dark">Dark</string>
 
     <!-- Actions -->
     <string name="action_retry">Retry</string>
+    <string name="action_share_news">Share these news</string>
+    <string name="action_save_for_later">Save for later</string>
+    <string name="search_placeholder">Search</string>
 
     <!-- Content descriptions -->
     <string name="cd_navigate_back">Navigate back</string>
     <string name="cd_open_settings">Open settings</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_filter">Filter</string>
 
     <!-- Errors -->
     <string name="error_network_unavailable">No internet connection. Please try again.</string>

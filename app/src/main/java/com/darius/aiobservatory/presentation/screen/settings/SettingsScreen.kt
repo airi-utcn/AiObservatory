@@ -1,13 +1,12 @@
 package com.darius.aiobservatory.presentation.screen.settings
 
+import android.content.res.Configuration
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -15,17 +14,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import com.darius.aiobservatory.R
 import com.darius.aiobservatory.app_theme.AppTheme
 import com.darius.aiobservatory.domain.model.ThemeMode
 import com.darius.aiobservatory.presentation.components.AiObservatoryBottomBar
 import com.darius.aiobservatory.presentation.components.AiObservatoryTopBar
+import com.darius.aiobservatory.presentation.components.ThemeSelectorCard
 import com.darius.aiobservatory.presentation.navigation.Screen
 import com.darius.aiobservatory.presentation.util.asString
 import com.darius.aiobservatory.presentation.view_models.SettingsUiEvent
@@ -41,11 +39,12 @@ fun SettingsScreen(
     val uiState = uiStateProvider()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val spacing = AppTheme.content.spacing
 
+    // TODO: replace with a shared flow to not miss events
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let { message ->
             snackbarHostState.showSnackbar(message.asString(context))
-            onEvent(SettingsUiEvent.ErrorShown)
         }
     }
 
@@ -68,63 +67,30 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(vertical = AppTheme.content.spacing.large)
+                .padding(horizontal = spacing.large, vertical = spacing.large),
+            verticalArrangement = Arrangement.spacedBy(spacing.medium)
         ) {
             Text(
-                text = stringResource(R.string.settings_theme_section),
-                style = AppTheme.typography.titleMedium,
-                color = AppTheme.colors.primary,
-                modifier = Modifier.padding(
-                    horizontal = AppTheme.content.spacing.large,
-                    vertical = AppTheme.content.spacing.medium
-                )
+                text = stringResource(R.string.settings_appearance_section),
+                style = AppTheme.typography.titleSmall,
+                color = AppTheme.colors.onSurface,
+                modifier = Modifier.padding(start = spacing.small)
             )
-            Column(modifier = Modifier.selectableGroup()) {
-                ThemeMode.entries.forEach { mode ->
-                    ThemeOptionRow(
-                        label = stringResource(mode.labelRes()),
-                        selected = uiState.themeMode == mode,
-                        onClick = { onEvent(SettingsUiEvent.ThemeModeSelected(mode)) }
-                    )
+
+            Spacer(modifier = Modifier.width(spacing.medium))
+
+            ThemeSelectorCard(
+                selectedThemeMode = uiState.themeMode,
+                onThemeModeSelected = { mode ->
+                    onEvent(SettingsUiEvent.ThemeModeSelected(mode))
                 }
-            }
+            )
         }
     }
 }
 
-@Composable
-private fun ThemeOptionRow(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
-            .padding(
-                horizontal = AppTheme.content.spacing.large,
-                vertical = AppTheme.content.spacing.medium
-            ),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Text(
-            text = label,
-            style = AppTheme.typography.bodyLarge,
-            modifier = Modifier.padding(start = AppTheme.content.spacing.large)
-        )
-    }
-}
-
-private fun ThemeMode.labelRes(): Int = when (this) {
-    ThemeMode.SYSTEM -> R.string.theme_mode_system
-    ThemeMode.LIGHT -> R.string.theme_mode_light
-    ThemeMode.DARK -> R.string.theme_mode_dark
-}
-
-@Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
 @Composable
 private fun SettingsScreenPreview() {
     AppTheme {

@@ -33,7 +33,6 @@ class SettingsViewModel @Inject constructor(
     fun onEvent(event: SettingsUiEvent) {
         when (event) {
             is SettingsUiEvent.ThemeModeSelected -> setThemeMode(event)
-            SettingsUiEvent.ErrorShown -> _uiState.update { it.copy(errorMessage = null) }
         }
     }
 
